@@ -229,11 +229,24 @@ const CATS=[
 ];
 const catById=id=>CATS.find(c=>c.id===id)||CATS[CATS.length-1];
 const DEF={entries:[],budgets:{bazar:12000,khabar:8000,jatayat:4000,mobile:2000,health:3000,shop:5000,basa:10000,family:5000,business:5000,other:3000},bazar:[],lastPrice:{},key:'',tts:true,monthBudget:35000};
-let S;
-try{S=JSON.parse(localStorage.getItem('hisabpro_v1'))||structuredClone(DEF)}catch(e){S=structuredClone(DEF)}
-if(!S.entries)S=structuredClone(DEF);
-if(S.goal===undefined)S.goal=0;if(!Array.isArray(S.recurring))S.recurring=[];
-const save=()=>localStorage.setItem('hisabpro_v1',JSON.stringify(S));
+const PROF={ratul:{name:'Ratul Riyan',short:'BOSS',av:'R'},jitu:{name:'Jitu',short:'জিতু',av:'J'}};
+function normS(x){if(!x.entries)x.entries=[];if(!x.budgets)x.budgets=structuredClone(DEF).budgets;if(!x.bazar)x.bazar=[];if(!x.lastPrice)x.lastPrice={};if(x.goal===undefined)x.goal=0;if(!Array.isArray(x.recurring))x.recurring=[];if(!x.learn)x.learn={};if(!x.priceHist)x.priceHist={};if(x.tts===undefined)x.tts=true;if(!x.monthBudget)x.monthBudget=DEF.monthBudget;return x}
+let ALL=null;
+try{ALL=JSON.parse(localStorage.getItem('hisabpro_v2'))}catch(e){}
+if(!ALL||!ALL.profiles||!ALL.profiles.ratul){
+ let old=null;try{old=JSON.parse(localStorage.getItem('hisabpro_v1'))}catch(e){}
+ const base=(old&&old.entries)?old:structuredClone(DEF);
+ ALL={active:'ratul',profiles:{ratul:normS(base),jitu:normS(structuredClone(DEF))}};
+}
+if(!PROF[ALL.active])ALL.active='ratul';
+normS(ALL.profiles.ratul);normS(ALL.profiles.jitu);
+let S=ALL.profiles[ALL.active];
+const save=()=>{try{localStorage.setItem('hisabpro_v2',JSON.stringify(ALL));localStorage.setItem('hisabpro_v1',JSON.stringify(S))}catch(e){}};
+function switchProfile(n){
+ if(!PROF[n]||ALL.active===n)return;
+ ALL.active=n;S=ALL.profiles[n];save();render();
+ toast(PROF[n].name+'-এর হিসাব খুলল');speak(PROF[n].short+'-এর হিসাব খুললাম।');
+}
 const $=s=>document.querySelector(s);
 const bn2en=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
 const fmt=n=>'৳ '+Number(n||0).toLocaleString('en-IN');
@@ -288,7 +301,7 @@ const DOCK=[['home','home','Home'],['bazar','bazar','বাজার'],['ai','ai
 function renderDock(){$('#dock').innerHTML=DOCK.map(d=>`<button class="ditem ${d[0]==='ai'?'ai':''} ${VIEW===d[0]?'on':''}" onclick="go('${d[0]}')"><span class="di">${ic(d[1])}</span>${d[2]}</button>`).join('')}
 function go(v){VIEW=v;renderDock();render();window.scrollTo(0,0)}
 function render(){({home:vHome,bazar:vBazar,ai:vAI,stats:vStats,more:vMore})[VIEW]()}
-function hd(sub){return `<div class="hd rise"><div class="logo"><i>●</i> HISAB PRO</div><div style="display:flex;align-items:center;gap:9px"><span class="small mut">${sub||monthName}</span><div class="avatar">R</div></div></div>`}
+function hd(sub){return `<div class="hd rise"><div class="logo"><i>●</i> HISAB PRO</div><div style="display:flex;align-items:center;gap:9px"><span class="small mut">${sub||monthName}</span><div class="avatar">${PROF[ALL.active].av}</div></div></div>`}
 /* ============ HOME ============ */
 function vHome(){
  const me=mExp(),left=Math.max(0,(+S.monthBudget||0)-me),pct=S.monthBudget?Math.min(100,Math.round(me/S.monthBudget*100)):0;
@@ -300,7 +313,7 @@ function vHome(){
  const rec=monthEntries().slice(0,5);
  $('#view').innerHTML=`
  ${hd()}
- <div class="rise" style="margin-top:15px;font-size:13px;color:var(--mut)">আসসালামু আলাইকুম, <b style="color:#fff">BOSS</b></div>
+ <div class="rise" style="margin-top:15px;font-size:13px;color:var(--mut)">আসসালামু আলাইকুম, <b style="color:#fff">${PROF[ALL.active].short}</b> <span class="small mut">· ${PROF[ALL.active].name}-এর হিসাব</span></div>
  <div class="stackwrap rise" style="animation-delay:.05s">
   <div class="wallet2">
    <div style="display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1">
@@ -319,7 +332,7 @@ function vHome(){
      <div class="wstat"><div class="label" style="font-size:8.5px">বাকি</div><div class="num" style="font-weight:700;font-size:14.5px;margin-top:2px;color:var(--lime)">${fmt(left)}</div></div>
      <div class="wstat"><div class="label" style="font-size:8.5px">আয়</div><div class="num" style="font-weight:700;font-size:14.5px;margin-top:2px">${fmt(mInc())}</div></div>
    </div>
-   <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:10px;letter-spacing:.24em;color:#717176;font-family:var(--fd);position:relative;z-index:1"><span>•••• ${new Date().getFullYear()}</span><span style="letter-spacing:.12em">RATUL RIYAN</span></div>
+   <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:10px;letter-spacing:.24em;color:#717176;font-family:var(--fd);position:relative;z-index:1"><span>•••• ${new Date().getFullYear()}</span><span style="letter-spacing:.12em">${PROF[ALL.active].name.toUpperCase()}</span></div>
   </div>
  </div>
  ${over?`<div class="alertbar rise" style="animation-delay:.1s;margin-top:13px">⚠ <b>${over.c.n}</b> বাজেটের <b class="num">${Math.round(over.s/over.b*100)}%</b> শেষ — আর ${fmt(Math.max(0,over.b-over.s))} বাকি। <span class="lime" style="font-weight:700;cursor:pointer" onclick="go('more')">বাজেট দেখুন →</span></div>`:''}
@@ -341,6 +354,7 @@ function vHome(){
    <div style="font-size:13px;line-height:1.65"><b>বাজার বাজেট</b><br><span class="mut small">${fmt(bz)} / ${fmt(bzb)} — ${bzp>=100?'<span class="lime">বাজেট শেষ!</span>':bzp>=80?'<span class="lime">সাবধানে, প্রায় শেষ</span>':'ঠিকঠাক চলছে'}</span></div>
    <button class="chip tap" style="margin-left:auto" onclick="go('bazar')">বাজারে যান →</button>
  </div>
+ ${priceAlerts().length?`<div class="panel rise" style="border:1px solid rgba(255,159,159,.55);background:rgba(255,90,90,.07);border-radius:18px;padding:13px 15px;margin-top:13px"><b style="color:#FF9F9F;font-size:13.5px">🔺 দাম বেড়েছে</b><div class="small" style="margin-top:5px;line-height:1.8">${priceAlerts().map(a=>`${esc(a.name)}: ${fmt(a.was)} → <b>${fmt(a.now)}</b> (+${a.pct}%)`).join('<br>')}</div></div>`:''}
  ${S.goal?`<div class="panel glass rise" style="display:flex;align-items:center;gap:12px"><span style="color:var(--lime)">${ic('goal')}</span><div style="flex:1"><div style="font-size:13px"><b>সঞ্চয়ের লক্ষ্য</b> <span class="mut small">· ${fmt(S.goal)}</span></div><div class="pbar" style="margin-top:7px"><div class="growbar" style="width:${goalP}%"></div></div></div><b class="num lime">${goalP}%</b></div>`:''}
  <div class="rise" style="background:#fff;color:#0B0B0C;border-radius:18px;padding:15px;margin-top:13px;box-shadow:0 16px 34px rgba(0,0,0,.5)">
    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px;letter-spacing:.04em">সাম্প্রতিক হিসাব</b><button style="color:#5C6E1E;font-weight:700;font-size:12px" onclick="go('more')">সব দেখুন →</button></div>
@@ -359,6 +373,10 @@ function vBazar(){
  <div style="display:flex;gap:8px;margin-top:14px" class="rise">
    <input id="bzName" class="txtin" style="margin:0;flex:1" placeholder="জিনিসের নাম — যেমন: রুই মাছ ১ কেজি">
    <button class="btn-lime tap" onclick="bzAdd()">+ যোগ</button>
+ </div>
+ <div style="display:flex;gap:8px;margin-top:9px" class="rise">
+   <button class="btn-ghost tap" style="flex:1" onclick="bzAI()">✨ AI তালিকা বানাও</button>
+   <button class="btn-ghost tap" style="flex:1" onclick="go('stats')">📰 বাজার দর</button>
  </div>
  <div id="bzList">${items.map((it,ix)=>{
    const lp=S.lastPrice[it.name.trim()];
@@ -388,9 +406,30 @@ function bzDel(ix){S.bazar.splice(ix,1);save();vBazar()}
 function bzFinish(){
  const done=S.bazar.filter(i=>i.done&&+i.price>0);const total=sum(done.map(i=>({amount:i.price})));
  if(!total){toast('আগে কেনা জিনিসে দাম বসান');return}
- done.forEach(i=>S.lastPrice[i.name.trim()]=+i.price);
+ done.forEach(i=>{const nm=i.name.trim();S.lastPrice[nm]=+i.price;if(!S.priceHist[nm])S.priceHist[nm]=[];S.priceHist[nm].push({d:nowISO(),p:+i.price});if(S.priceHist[nm].length>12)S.priceHist[nm]=S.priceHist[nm].slice(-12)});
  addEntry({amount:total,cat:'bazar',note:'বাজার: '+done.map(i=>i.name).join(', ').slice(0,80),pay:'ক্যাশ'});
  S.bazar=[];save();toast('বাজারের হিসাব তোলা হয়েছে ✓');speak('বাজারের হিসাব তোলা হয়েছে। মোট '+total+' টাকা।');go('home');
+}
+function bzAI(){
+ const freq={};
+ Object.keys(S.lastPrice).forEach(n=>freq[n]=(freq[n]||0)+2);
+ S.entries.filter(e=>e.cat==='bazar').forEach(e=>{const m=(e.note||'').replace(/^বাজার:\s*/,'');m.split(',').forEach(x=>{const n=x.trim();if(n&&n.length>1&&!/^\d/.test(n))freq[n]=(freq[n]||0)+1})});
+ const have=new Set(S.bazar.map(i=>i.name.trim()));
+ const picks=Object.entries(freq).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).filter(n=>!have.has(n)).slice(0,8);
+ if(!picks.length){toast('শেখার মতো পুরনো বাজার এখনো নেই');return}
+ picks.forEach(n=>S.bazar.push({name:n,price:'',done:false}));
+ save();vBazar();toast('AI তালিকা বানিয়ে দিল ✓');speak('আপনার আগের বাজারের ধরন দেখে '+picks.length+'টা জিনিসের তালিকা বানিয়ে দিলাম।');
+}
+function priceAlerts(){
+ const out=[];
+ for(const n in S.priceHist){const a=S.priceHist[n];if(a.length>=2){const prev=a[a.length-2].p,last=a[a.length-1].p;if(prev>0&&last>prev){const pct=Math.round((last-prev)/prev*100);if(pct>=10)out.push({name:n,was:prev,now:last,pct})}}}
+ return out.sort((a,b)=>b.pct-a.pct).slice(0,4);
+}
+function trendHTML(){
+ const rows=[];
+ for(const n in S.priceHist){const a=S.priceHist[n];if(a.length>=2){const f=a[0].p,l=a[a.length-1].p;const pct=f?Math.round((l-f)/f*100):0;const pts=a.map((x,i)=>`${(i/(a.length-1))*86},${30-(30*(x.p-Math.min(...a.map(y=>y.p)))/Math.max(1,(Math.max(...a.map(y=>y.p))-Math.min(...a.map(y=>y.p)))))}`).join(' ');rows.push({n,l,pct,pts})}}
+ if(!rows.length)return '';
+ return `<div class="panel glass rise" style="margin-top:14px"><div class="label" style="margin-bottom:6px">📈 দামের Trend · বাজারের জিনিস</div>${rows.slice(0,6).map(r=>`<div class="rowline"><span style="flex:1">${esc(r.n)}<br><span class="small mut">শেষ দাম ${fmt(r.l)}</span></span><svg width="88" height="32" viewBox="0 0 88 32"><polyline points="${r.pts}" fill="none" stroke="${r.pct>0?'#FF9F9F':'#C6F432'}" stroke-width="2" stroke-linejoin="round"/></svg><b class="num" style="color:${r.pct>0?'#FF9F9F':'var(--lime)'};min-width:52px;text-align:right">${r.pct>0?'▲':r.pct<0?'▼':'—'} ${Math.abs(r.pct)}%</b></div>`).join('')}</div>`;
 }
 /* ============ AI ============ */
 let PENDING=null,LISTENING=false;
@@ -414,10 +453,15 @@ function vAI(){
  ${S.key?'':'<div class="small mut" style="text-align:center;margin-top:10px">Gemini key দিলে AI আরো স্মার্ট হবে — <b class="lime" onclick="go(\'more\')" style="cursor:pointer">আরো → Settings</b> (key ছাড়াও লোকাল AI কাজ করে)</div>'}`;
  $('#aiIn').addEventListener('keydown',e=>{if(e.key==='Enter')aiSend(e.target.value)});
 }
+function findCat(text){
+ for(const k in (S.learn||{})){if(k&&text.includes(k))return S.learn[k]}
+ for(const c of CATS){if(c.kw.some(k=>text.includes(k)))return c.id}
+ return 'other';
+}
 function localParse(text){
  const t=bn2en(text);const m=t.replace(/,/g,'').match(/(\d+(?:\.\d+)?)/);
  if(!m)return null;const amount=Math.round(+m[1]);if(!amount)return null;
- let cat='other';for(const c of CATS){if(c.kw.some(k=>text.includes(k))){cat=c.id;break}}
+ let cat=findCat(text);
  let note=text.replace(m[0],'').replace(/টাকা|খরচ|হইছে|হয়েছে|গেছে|দিলাম|কিনলাম|করলাম/g,'').trim();
  if(!note||note.length<2)note=catById(cat).n;
  const income=/আয়|বেতন|পেমেন্ট পেলাম|টাকা পেলাম|ইনকাম/.test(text);
@@ -461,10 +505,45 @@ async function aiSend(text){
    const la=localAnswer(text);
    if(la){aiSay(la);return}
  }
+ const multi=localParseMulti(text);
+ if(multi&&multi.length>1){PENDING_LIST=multi;aiConfirmMulti(multi);return}
  const p=(await geminiParse(text))||localParse(text);
  if(p){PENDING=p;aiConfirm(p);return}
  const ga=S.key?await geminiAsk(text):null;
  aiSay(ga||'ঠিক বুঝতে পারিনি, BOSS। টাকার পরিমাণসহ বলুন — যেমন: মাছ বাজারে ৬৫০ টাকা।');
+}
+let PENDING_LIST=null;
+function localParseMulti(text){
+ const t=bn2en(text);
+ let parts=t.split(/[,।;]|\s+এবং\s+|\s+আর\s+(?=\D*\d)/).map(x=>x.trim()).filter(Boolean);
+ let out=parts.map(x=>localParse(x)).filter(Boolean);
+ if(out.length>1)return out;
+ const ms=[...t.matchAll(/([^\d,।;]+?)\s*(\d[\d,]*)/g)];
+ out=ms.map(m=>{const note=m[1].replace(/টাকা|খরচ|হইছে|হয়েছে|গেছে|দিলাম|কিনলাম|করলাম/g,'').trim();const amount=Math.round(+m[2].replace(/,/g,''));if(!note||note.length<2||!amount)return null;return {amount,cat:findCat(m[1]),note,income:false}}).filter(Boolean);
+ return out.length>1?out:null;
+}
+function aiConfirmMulti(list){
+ const tot=list.reduce((a,x)=>a+x.amount,0);
+ $('#aiResult').innerHTML=`<div class="panel glass rise" style="border-color:rgba(198,244,50,.5);box-shadow:0 0 24px rgba(198,244,50,.28)">
+  <div style="font-size:13px"><b class="lime">AI বুঝেছে ✓</b> — একসাথে ${list.length}টা হিসাব:</div>
+  ${list.map(x=>`<div class="rowline"><span>${catById(x.cat).e} ${esc(x.note)}<br><span class="small mut">${catById(x.cat).n}</span></span><b class="num">${fmt(x.amount)}</b></div>`).join('')}
+  <div style="display:flex;justify-content:space-between;margin-top:8px"><span class="small mut">মোট</span><b class="num lime" style="font-size:17px">${fmt(tot)}</b></div>
+  <div style="display:flex;gap:8px;margin-top:11px">
+    <button class="btn-lime tap" style="flex:1;padding:10px" onclick="aiSaveMulti()">✓ সব সেভ করুন</button>
+    <button class="btn-ghost tap" style="padding:10px 14px" onclick="PENDING_LIST=null;$('#aiResult').innerHTML=''">বাদ</button>
+  </div></div>`;
+ speak('বুঝেছি। একসাথে '+list.length+'টা হিসাব, মোট '+tot+' টাকা। সেভ করব?');
+}
+function aiSaveMulti(){
+ if(!PENDING_LIST)return;const list=PENDING_LIST;PENDING_LIST=null;
+ list.forEach(x=>{addEntry({amount:x.amount,cat:x.cat,note:x.note,type:x.income?'income':'expense'});learnFrom(x.note,x.cat)});
+ const tot=list.reduce((a,x)=>a+x.amount,0);
+ aiSay(`তুলে দিলাম ✓ ${list.length}টা হিসাব — মোট ${fmt(tot)}। আজকের মোট এখন ${fmt(tExp())}।`);toast('সব হিসাব তোলা হয়েছে ✓');
+}
+function learnFrom(note,cat){
+ const n=(note||'').trim();if(n.length<2)return;
+ S.learn[n]=cat;const w=n.split(/\s+/)[0];if(w&&w.length>1)S.learn[w]=cat;
+ const ks=Object.keys(S.learn);if(ks.length>60)ks.slice(0,ks.length-60).forEach(k=>delete S.learn[k]);
 }
 function aiConfirm(p){
  const c=catById(p.cat);
@@ -473,6 +552,8 @@ function aiConfirm(p){
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
     <span style="font-size:14px">${c.e} ${esc(p.note)}<br><span class="small mut">${c.n}</span></span>
     <b class="num" style="font-size:21px">${fmt(p.amount)}</b></div>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:10px"><span class="small mut">খাত ঠিক না থাকলে বদলে দিন — AI শিখে রাখবে:</span>
+    <select id="aiCatSel" class="txtin" style="margin:0;flex:1;background:#1A1A1B;padding:8px">${CATS.map(c=>`<option value="${c.id}" ${c.id===p.cat?'selected':''}>${c.n}</option>`).join('')}</select></div>
   <div style="display:flex;gap:8px;margin-top:11px">
     <button class="btn-lime tap" style="flex:1;padding:10px" onclick="aiSave()">✓ সেভ করুন</button>
     <button class="btn-ghost tap" style="padding:10px 14px" onclick="$('#aiResult').innerHTML=''">বাদ</button>
@@ -481,7 +562,9 @@ function aiConfirm(p){
 }
 function aiSave(){
  if(!PENDING)return;const p=PENDING;PENDING=null;
+ const sel=$('#aiCatSel');if(sel)p.cat=sel.value;
  addEntry({amount:p.amount,cat:p.cat,note:p.note,type:p.income?'income':'expense'});
+ learnFrom(p.note,p.cat);save();
  const msg=`তুলে দিলাম ✓ ${catById(p.cat).n} — ${fmt(p.amount)}। আজকের মোট এখন ${fmt(tExp())}।`;
  aiSay(msg);toast('হিসাব তোলা হয়েছে ✓');
 }
@@ -523,10 +606,45 @@ function vStats(){
  ${ranked.slice(0,5).map((x,i)=>`<div class="rank"><span class="n">0${i+1}</span><span style="flex:1">${x.c.e} ${x.c.n}</span><b class="num">${fmt(x.s)}</b><span class="small mut">${Math.round(x.s/tot*100)}%</span></div>`).join('')}
  </div>
  ${ranked.length?`<div class="rise" style="animation-delay:.2s;margin-top:14px"><div class="serif" style="font-style:italic;font-size:14.5px;line-height:1.7;color:#E8E8EA">“${lastBz?`বাজারে গত মাসের চেয়ে ${diff>0?diff+'% বেশি':Math.abs(diff)+'% কম'} যাচ্ছে।`:''} দৈনিক গড় খরচ ${fmt(Math.round(mExp()/new Date().getDate()))} — এই গতিতে মাস শেষে আনুমানিক ${fmt(Math.round(mExp()/new Date().getDate()*days))} যাবে।”</div><div class="small" style="color:var(--lime);margin-top:5px;letter-spacing:.08em">— AI-এর মাসের মন্তব্য</div></div>`:''}
+ <div class="panel glass rise" style="margin-top:14px;border-color:rgba(198,244,50,.45);box-shadow:0 0 22px rgba(198,244,50,.18)">
+   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14.5px">🤖 AI কোচ — এই মাস</b><button class="chip tap" onclick="speak(coachText())">🔊 শুনুন</button></div>
+   <div style="font-size:13.5px;line-height:1.8;margin-top:8px">${coachText()}</div>
+   <div style="display:flex;gap:8px;margin-top:11px">
+     <button class="btn-ghost tap" style="flex:1" onclick="marketCheck(this)">📰 বাজার দর যাচাই (AI)</button>
+   </div>
+   <div id="mktBox" class="small" style="margin-top:9px;line-height:1.8"></div>
+ </div>
+ ${trendHTML()}
  <div style="display:flex;gap:8px;margin-top:16px" class="rise">
    <button class="btn-ghost tap" style="flex:1" onclick="exportCSV()">⬇ CSV রিপোর্ট</button>
    <button class="btn-ghost tap" style="flex:1" onclick="go('more')">সব হিসাব →</button>
  </div>`;
+}
+function coachText(){
+ const me=mExp(),days=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate(),gone=new Date().getDate();
+ const pace=Math.round(me/Math.max(1,gone)*days);
+ const ranked=CATS.map(c=>({c,s:catSum(c.id)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+ const top=ranked[0];
+ const last=new Date();last.setMonth(last.getMonth()-1);
+ const lastTot=sum(S.entries.filter(e=>e.type==='expense'&&sameMonth(e.date,last)));
+ let t=`এই মাসে এখন পর্যন্ত খরচ ${fmt(me)} — এই গতিতে মাস শেষে প্রায় ${fmt(pace)} যাবে। `;
+ if(top)t+=`সবচেয়ে বেশি গেছে ${top.c.n} খাতে (${fmt(top.s)})। `;
+ if(lastTot)t+=`গত মাসের মোট ছিল ${fmt(lastTot)} — সেই তুলনায় এবার ${pace<=lastTot?'ভালো পথে আছেন':'একটু বেশি যাচ্ছে'}। `;
+ t+=`পরের মাসের জন্য আমার সাজেশন: বাজেট ${fmt(Math.max(5000,Math.round((lastTot||pace)/1000)*1000))} ধরুন`;
+ if(top)t+=`, আর ${top.c.n} খাতে ১০% কমালেই প্রায় ${fmt(Math.round(top.s*0.1))} বাঁচবে`;
+ t+='।';
+ const al=priceAlerts();if(al.length)t+=` সতর্ক: ${al[0].name}-এর দাম ${al[0].pct}% বেড়েছে।`;
+ return t;
+}
+async function marketCheck(btn){
+ const box=$('#mktBox');if(!box)return;
+ if(!S.key){box.innerHTML='বাজার দর যাচাইয়ে Gemini key লাগবে — <b class="lime" onclick="go(\'more\')" style="cursor:pointer">আরো → AI ও Voice</b> থেকে free key টা বসান। (আপনার নিজের দামের alert Home-এ এমনিতেই আসে)';return}
+ btn.textContent='AI খবর দেখছে…';btn.disabled=true;
+ const items=Object.keys(S.lastPrice).slice(0,8).join(', ')||'চাল, ডাল, তেল, পেঁয়াজ, মাছ, মুরগি';
+ const ans=await geminiAsk(`বাংলাদেশের বাজারের সর্বশেষ খবর ও বাজার দর অনুযায়ী এই জিনিসগুলোর দামের হালচাল সংক্ষেপে বলো, কোনটার দাম বাড়ছে/বাড়তে পারে সেটা সতর্ক করো: ${items}. উত্তর ৪-৫ লাইনে, বাংলায়।`);
+ box.innerHTML=ans?esc(ans).replace(/\n/g,'<br>'):'দুঃখিত, এখন খবর আনা গেল না — ইন্টারনেট চেক করে আবার চেষ্টা করুন।';
+ if(ans)speak('বাজারের খবর এসেছে। '+ans.slice(0,180));
+ btn.textContent='📰 বাজার দর যাচাই (AI)';btn.disabled=false;
 }
 function dl(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function exportCSV(){
@@ -539,6 +657,13 @@ function vMore(){
  $('#view').innerHTML=`
  ${hd('আরো')}
  <h1 class="page rise">সব হিসাব ও <i>সেটিংস</i></h1>
+ <div class="panel glass rise" style="margin-top:14px">
+   <b style="font-size:14.5px">👥 কার হিসাব?</b>
+   <div class="small mut" style="margin-top:4px">দুজনের হিসাব একদম আলাদা — একজনেরটা অন্যজনের সাথে মিশবে না</div>
+   <div style="display:flex;gap:8px;margin-top:11px">
+     ${Object.keys(PROF).map(k=>{const pr=ALL.profiles[k];const tot=sum(pr.entries.filter(e=>e.type==='expense'&&sameMonth(e.date)));return `<button class="tap" onclick="switchProfile('${k}')" style="flex:1;padding:12px;border-radius:15px;border:1px solid ${ALL.active===k?'rgba(198,244,50,.7)':'rgba(255,255,255,.14)'};background:${ALL.active===k?'rgba(198,244,50,.1)':'rgba(255,255,255,.03)'}"><span style="display:flex;align-items:center;gap:8px;justify-content:center"><span class="avatar" style="width:26px;height:26px;font-size:12px">${PROF[k].av}</span><b>${PROF[k].name}</b>${ALL.active===k?'<span class="lime small">● চালু</span>':''}</span><span class="small mut" style="display:block;margin-top:5px">এই মাসে ${fmt(tot)}</span></button>`}).join('')}
+   </div>
+ </div>
  <input id="q" class="txtin rise" placeholder="🔍 খুঁজুন — মাছ, রিকশা, তারিখ…" oninput="histRender(this.value)">
  <div id="histBox"></div>
  <div class="panel glass rise" style="margin-top:16px">
@@ -575,7 +700,7 @@ function vMore(){
      <button class="btn-ghost tap" id="installBtn" style="display:none;border-color:rgba(198,244,50,.6);color:var(--lime)" onclick="doInstall()">📲 অ্যাপ ইনস্টল করুন</button>
      <button class="btn-ghost tap" onclick="exportCSV()">⬇ CSV</button>
      <button class="btn-ghost tap" onclick="dl('hisab-pro-backup.json',JSON.stringify(S,null,1),'application/json');toast('ব্যাকআপ ডাউনলোড হচ্ছে')">⬇ ব্যাকআপ JSON</button>
-     <button class="btn-ghost tap" style="border-color:rgba(255,120,120,.5);color:#FF9F9F" onclick="if(confirm('সব হিসাব মুছে যাবে। নিশ্চিত?')){localStorage.removeItem('hisabpro_v1');location.reload()}">সব মুছুন</button>
+     <button class="btn-ghost tap" style="border-color:rgba(255,120,120,.5);color:#FF9F9F" onclick="if(confirm('সব হিসাব মুছে যাবে। নিশ্চিত?')){localStorage.removeItem('hisabpro_v1');localStorage.removeItem('hisabpro_v2');location.reload()}">সব মুছুন</button>
    </div>
    <div class="small mut" style="margin-top:11px;line-height:1.7">সব ডাটা শুধু আপনার ফোনেই থাকে — কোনো সার্ভারে যায় না। মোট ${all.length}টা হিসাব তোলা আছে।</div>
  </div>`;
@@ -613,7 +738,7 @@ function closeModal(){$('#modalWrap').classList.remove('open')}
 $('#modalWrap').addEventListener('click',e=>{if(e.target.id==='modalWrap')closeModal()});
 function saveAdd(){
  const amt=+bn2en($('#mAmt').value);if(!amt){toast('আগে টাকার পরিমাণ দিন');return}
- addEntry({amount:amt,cat:M.cat,note:$('#mNote').value.trim()||catById(M.cat).n,type:M.type,pay:M.pay});
+ const nt=$('#mNote').value.trim();addEntry({amount:amt,cat:M.cat,note:nt||catById(M.cat).n,type:M.type,pay:M.pay});if(nt)learnFrom(nt,M.cat);
  closeModal();toast('হিসাব তোলা হয়েছে ✓');speak('তুলে দিলাম। '+catById(M.cat).n+' '+amt+' টাকা।');render();
 }
 /* ============ INIT ============ */
