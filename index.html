@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hisab Pro — মাসের খরচের হিসাব</title>
+<meta name="description" content="Hisab Pro — AI দিয়ে মুখে বলে মাসের বাজার ও খরচের হিসাব রাখুন">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Hind+Siliguri:wght@300;400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0B0B0C; --panel:#131314; --panel2:#1A1A1B; --line:#2A2A2C;
+  --white:#FFFFFF; --txt:#F4F4F5; --mut:#A1A1A6; --dim:#6D6D72;
+  --lime:#C6F432; --lime-d:#5C6E1E; --lime-dd:#3D4D0D;
+  --glass:rgba(22,22,23,.55); --glass-line:rgba(255,255,255,.2);
+  --fd:'Space Grotesk','Hind Siliguri',sans-serif;
+  --fb:'Hind Siliguri',sans-serif;
+  --fs:'Noto Serif Bengali',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:var(--fb);background:#050506;color:var(--txt);
+  background-image:radial-gradient(700px 380px at 50% 115%,rgba(198,244,50,.28),transparent 70%);
+  display:flex;justify-content:center;
+}
+#app{width:100%;max-width:430px;min-height:100dvh;position:relative;background:var(--black);overflow:hidden;
+  background-image:
+    radial-gradient(560px 300px at 50% 112%,rgba(198,244,50,.5),transparent 70%),
+    radial-gradient(360px 200px at -10% 22%,rgba(198,244,50,.14),transparent 65%),
+    radial-gradient(360px 200px at 110% 55%,rgba(198,244,50,.12),transparent 65%);
+  box-shadow:0 0 80px rgba(0,0,0,.8);
+}
+main{padding:20px 18px 118px;animation:fadeUp .45s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 52px rgba(198,244,50,.9),0 0 110px rgba(198,244,50,.45),inset 0 -10px 20px rgba(0,0,0,.35),inset 0 8px 16px rgba(255,255,255,.5)}50%{box-shadow:0 0 74px rgba(198,244,50,1),0 0 150px rgba(198,244,50,.6),inset 0 -10px 20px rgba(0,0,0,.35),inset 0 8px 16px rgba(255,255,255,.5)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.num{font-family:var(--fd);letter-spacing:-.01em}
+.serif{font-family:var(--fs)}
+.lime{color:var(--lime)} .mut{color:var(--mut)} .small{font-size:11px}
+.label{font-size:10px;letter-spacing:.24em;color:var(--mut);text-transform:uppercase;font-family:var(--fd)}
+button{font-family:var(--fb);cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:var(--fb);color:var(--txt)}
+.glass{background:var(--glass);border:1px solid var(--glass-line);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 30px rgba(0,0,0,.45)}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.04);padding:7px 12px;border-radius:99px;font-size:12.5px;color:var(--txt)}
+.chip.on{background:var(--lime);color:#0B0B0C;font-weight:700;border-color:var(--lime);box-shadow:0 0 18px rgba(198,244,50,.7)}
+.btn-lime{background:var(--lime);color:#0B0B0C;font-weight:700;padding:12px 18px;border-radius:14px;box-shadow:0 0 28px rgba(198,244,50,.75);font-size:14px}
+.btn-ghost{border:1px solid rgba(255,255,255,.25);padding:12px 16px;border-radius:14px;font-size:14px;background:rgba(255,255,255,.05)}
+/* header */
+.hd{display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:var(--fd);font-weight:700;letter-spacing:.05em;font-size:15px}
+.logo i{color:var(--lime);font-style:normal;text-shadow:0 0 12px rgba(198,244,50,1)}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3a3a3c,#171718);border:1px solid #4a4a4e;display:flex;align-items:center;justify-content:center;color:var(--lime);font-family:var(--fd);font-weight:700;font-size:13px}
+/* wallet card */
+.stackwrap{position:relative;margin-top:22px}
+.stackwrap:before{content:"";position:absolute;top:-8px;left:12px;right:12px;height:30px;background:#1D1D1F;border:1px solid #2E2E30;border-bottom:none;border-radius:16px 16px 0 0}
+.wallet{position:relative;border-radius:20px;padding:18px;background:linear-gradient(150deg,#19191B,#0B0B0C 62%);border:1px solid rgba(198,244,50,.5);
+  box-shadow:0 0 34px rgba(198,244,50,.3),inset 0 1px 0 rgba(255,255,255,.2);
+  background-image:radial-gradient(220px 100px at 88% -12%,rgba(198,244,50,.42),transparent 70%)}
+.wallet .big{font-size:31px;font-weight:700;margin-top:10px}
+.pbar{height:5px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.12);border-radius:99px;margin-top:12px;overflow:hidden}
+.pbar>div{height:100%;background:var(--lime);border-radius:99px;box-shadow:0 0 14px rgba(198,244,50,1)}
+/* story rings */
+.rings{display:flex;gap:13px;margin-top:20px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.rings::-webkit-scrollbar{display:none}
+.ring{text-align:center;flex:none}
+.ring .c{width:52px;height:52px;border-radius:50%;border:2px solid #333336;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(255,255,255,.03)}
+.ring.hot .c{border-color:var(--lime);box-shadow:0 0 16px rgba(198,244,50,.65);background:rgba(198,244,50,.08)}
+.ring span{display:block;font-size:10.5px;color:var(--mut);margin-top:5px}
+/* panels */
+.panel{border-radius:18px;padding:14px;margin-top:13px}
+.rowline{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px}
+.rowline:last-child{border-bottom:none}
+.icob{width:36px;height:36px;flex:none;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:16px;margin-right:10px}
+/* dock */
+#dock{position:absolute;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;
+  border-radius:99px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;
+  background:rgba(20,20,21,.55);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -8px 18px rgba(198,244,50,.07),0 18px 40px rgba(0,0,0,.65),0 0 34px rgba(198,244,50,.16)}
+.ditem{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;letter-spacing:.06em;color:var(--dim);width:56px}
+.ditem .di{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;color:#D7D7DA;transition:.25s}
+.ditem.on{color:var(--lime)}
+.ditem.on .di{background:var(--lime);color:#0B0B0C;box-shadow:0 0 24px rgba(198,244,50,.95)}
+.ditem.ai .di{background:rgba(198,244,50,.14);border:1px solid rgba(198,244,50,.6);color:var(--lime);width:44px;height:44px;font-size:19px;box-shadow:0 0 26px rgba(198,244,50,.55)}
+.ditem.ai.on .di{background:var(--lime);color:#0B0B0C}
+/* AI orb */
+.orb{margin:26px auto 0;width:118px;height:118px;border-radius:50%;
+  background:radial-gradient(circle at 38% 34%,#F4FFB8,var(--lime) 42%,#7DA312 78%,#42550A);
+  display:flex;align-items:center;justify-content:center;font-size:36px;animation:pulseGlow 3.2s ease-in-out infinite,breathe 3.2s ease-in-out infinite}
+.orb.idle{animation:none;box-shadow:0 0 40px rgba(198,244,50,.7),inset 0 -10px 20px rgba(0,0,0,.35),inset 0 8px 16px rgba(255,255,255,.5)}
+.wave{display:flex;gap:3.5px;justify-content:center;align-items:center;height:24px;margin-top:14px}
+.wave i{width:3.5px;border-radius:99px;background:var(--lime);box-shadow:0 0 9px rgba(198,244,50,1);height:8px}
+.listening .wave i{animation:wv 0.9s ease-in-out infinite alternate}
+.wave i:nth-child(2n){animation-delay:.15s}.wave i:nth-child(3n){animation-delay:.3s}
+@keyframes wv{from{height:6px}to{height:22px}}
+/* modal */
+#modalWrap{position:absolute;inset:0;z-index:60;background:rgba(0,0,0,.66);backdrop-filter:blur(6px);display:none;align-items:flex-end}
+#modalWrap.open{display:flex}
+#modal{width:100%;background:#131314;border:1px solid rgba(255,255,255,.16);border-bottom:none;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:fadeUp .3s ease both;max-height:88dvh;overflow-y:auto}
+#modal h3{font-size:16px;margin-bottom:12px}
+.amtin{width:100%;background:#0B0B0C;border:1px solid rgba(198,244,50,.45);border-radius:16px;padding:14px;font-size:26px;font-weight:700;text-align:center;font-family:var(--fd);box-shadow:0 0 20px rgba(198,244,50,.22);outline:none}
+.txtin{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:14px;outline:none;margin-top:10px}
+.chiprow{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+/* receipt */
+.receipt{background:#fff;color:#0B0B0C;border-radius:6px;padding:16px 14px;box-shadow:0 18px 36px rgba(0,0,0,.55);font-family:'Courier New',monospace}
+.receipt .dash{border-top:1.5px dashed #BBB;margin:10px 0}
+.barcode{height:24px;margin-top:10px;background:repeating-linear-gradient(90deg,#0B0B0C 0 2px,transparent 2px 5px,#0B0B0C 5px 6px,transparent 6px 10px,#0B0B0C 10px 13px,transparent 13px 16px)}
+.bitem{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:13.5px}
+.bitem.done{border-color:rgba(198,244,50,.5)}
+.bitem .tick{width:22px;height:22px;flex:none;border-radius:50%;border:1.5px solid #444;display:flex;align-items:center;justify-content:center;font-size:11px}
+.bitem.done .tick{background:var(--lime);color:#0B0B0C;border-color:var(--lime);box-shadow:0 0 12px rgba(198,244,50,.8);font-weight:900}
+.bitem input{width:76px;background:#0B0B0C;border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:13px;text-align:right;font-family:var(--fd)}
+/* heatmap */
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.heat i{aspect-ratio:1;border-radius:4px;background:#222224;display:block}
+.rank{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.rank .n{font-family:var(--fs);font-size:19px;width:30px;color:#E5E5E7}
+.rank:first-of-type .n{color:var(--lime);text-shadow:0 0 12px rgba(198,244,50,.7)}
+.setrow{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}
+.setrow input{width:110px;background:#0B0B0C;border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:right;font-family:var(--fd);font-size:13.5px}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:104px;z-index:80;background:var(--lime);color:#0B0B0C;font-weight:700;font-size:13px;padding:10px 18px;border-radius:99px;box-shadow:0 0 30px rgba(198,244,50,.85);opacity:0;pointer-events:none;transition:.3s}
+.toast.show{opacity:1}
+h1.page{font-family:var(--fs);font-size:23px;font-weight:700;margin-top:14px}
+h1.page i{color:var(--lime);font-style:italic;text-shadow:0 0 16px rgba(198,244,50,.8)}
+
+/* ===== v2 PREMIUM ICONS + CARD ===== */
+.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ditem .di .ic{width:20px;height:20px}
+.ditem.ai .di .ic{width:21px;height:21px}
+.ring .c .ic{width:24px;height:24px;color:#D7D7DA}
+.ring.hot .c .ic{color:var(--lime)}
+.icob .ic{width:19px;height:19px;color:var(--lime)}
+.wallet2{position:relative;border-radius:22px;padding:19px;overflow:hidden;color:#fff;
+ background:linear-gradient(155deg,#1B1B1E 0%,#0B0B0C 55%,#101010 100%);
+ border:1px solid rgba(198,244,50,.55);
+ box-shadow:0 0 40px rgba(198,244,50,.32),0 24px 48px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+.wallet2:before{content:"";position:absolute;width:300px;height:300px;right:-110px;top:-150px;border-radius:50%;
+ background:radial-gradient(circle,rgba(198,244,50,.5),transparent 65%)}
+.wallet2:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.13) 48%,transparent 62%);background-size:250% 100%;animation:shimmer 4.5s ease-in-out infinite;pointer-events:none}
+.cardchip{width:40px;height:29px;border-radius:6px;background:linear-gradient(145deg,#E9F9A8,var(--lime) 55%,#8FB31A);box-shadow:0 0 14px rgba(198,244,50,.55),inset 0 0 0 1px rgba(0,0,0,.25);position:relative}
+.cardchip:before{content:"";position:absolute;inset:8px 0;border-top:1.5px solid rgba(0,0,0,.35);border-bottom:1.5px solid rgba(0,0,0,.35)}
+.cardchip:after{content:"";position:absolute;top:0;bottom:0;left:13px;right:13px;border-left:1.5px solid rgba(0,0,0,.35);border-right:1.5px solid rgba(0,0,0,.35)}
+.wstat{flex:1;text-align:left}
+.wstat+.wstat{border-left:1px solid rgba(255,255,255,.13);padding-left:12px}
+.premchip{font-family:var(--fd);font-size:9px;letter-spacing:.22em;color:var(--lime);border:1px solid rgba(198,244,50,.6);padding:5px 9px;border-radius:99px;box-shadow:0 0 14px rgba(198,244,50,.35)}
+.stat3{flex:1;border-radius:16px;padding:11px 12px}
+.alertbar{border:1px solid rgba(198,244,50,.55);background:rgba(198,244,50,.09);border-radius:16px;padding:12px 14px;font-size:13px;box-shadow:0 0 22px rgba(198,244,50,.25)}
+select.txtin{appearance:none}
+
+
+/* ===== PHASE A: SPLASH + ONBOARDING ===== */
+#splash{position:absolute;inset:0;z-index:200;background:#0B0B0C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .6s ease,visibility .6s;
+ background-image:radial-gradient(420px 260px at 50% 108%,rgba(198,244,50,.55),transparent 70%)}
+#splash.hide{opacity:0;visibility:hidden}
+#splash .slogo{font-family:var(--fd);font-size:31px;font-weight:700;letter-spacing:.06em;animation:riseIn .8s cubic-bezier(.22,.9,.3,1) both}
+#splash .slogo i{color:var(--lime);font-style:normal;text-shadow:0 0 26px rgba(198,244,50,1)}
+#splash .sdot{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#F4FFB8,var(--lime) 45%,#7DA312);box-shadow:0 0 54px rgba(198,244,50,.95);animation:pulseGlow 2.4s ease-in-out infinite,breathe 2.4s ease-in-out infinite}
+#splash .sbar{width:120px;height:3px;background:#262627;border-radius:99px;overflow:hidden}
+#splash .sbar i{display:block;height:100%;width:40%;background:var(--lime);border-radius:99px;box-shadow:0 0 12px rgba(198,244,50,1);animation:sload 1.1s ease-in-out infinite alternate}
+@keyframes sload{from{transform:translateX(-30px)}to{transform:translateX(100px)}}
+#onboard{position:absolute;inset:0;z-index:190;background:#0B0B0C;display:none;flex-direction:column;padding:34px 24px calc(26px + env(safe-area-inset-bottom));
+ background-image:radial-gradient(520px 300px at 50% 112%,rgba(198,244,50,.5),transparent 70%)}
+#onboard.open{display:flex}
+.ob-ic{font-size:52px;text-align:center;margin-top:9vh;animation:floaty 4.5s ease-in-out infinite}
+.ob-t{font-family:var(--fs);font-size:25px;text-align:center;margin-top:20px;line-height:1.4}
+.ob-t i{color:var(--lime);font-style:italic;text-shadow:0 0 16px rgba(198,244,50,.85)}
+.ob-s{color:var(--mut);text-align:center;font-size:13.5px;line-height:1.75;margin-top:10px;padding:0 8px}
+.ob-dots{display:flex;gap:7px;justify-content:center;margin-top:auto;margin-bottom:18px}
+.ob-dots i{width:7px;height:7px;border-radius:99px;background:#333;transition:.3s}
+.ob-dots i.on{width:22px;background:var(--lime);box-shadow:0 0 12px rgba(198,244,50,.9)}
+
+/* ===== PREMIUM MOTION ===== */
+.rise{opacity:0;animation:riseIn .65s cubic-bezier(.22,.9,.3,1) forwards}
+@keyframes riseIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.tap{transition:transform .18s ease,box-shadow .25s ease}
+.tap:active{transform:scale(.955)}
+.ditem .di{transition:all .3s cubic-bezier(.34,1.56,.64,1)}
+.ditem:active .di{transform:scale(.88)}
+.wallet:after{content:"";position:absolute;inset:0;border-radius:20px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.14) 48%,transparent 62%);background-size:250% 100%;animation:shimmer 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes shimmer{0%{background-position:120% 0}55%,100%{background-position:-120% 0}}
+.orbwrap{position:relative;width:118px;margin:0 auto}
+.orbwrap:before,.orbwrap:after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(198,244,50,.55);animation:sonar 2.6s ease-out infinite}
+.orbwrap:after{animation-delay:1.3s}
+@keyframes sonar{from{transform:scale(1);opacity:.9}to{transform:scale(1.85);opacity:0}}
+.growbar{transition:width 1.1s cubic-bezier(.22,.9,.3,1)}
+.heat i{opacity:0;animation:riseIn .5s ease forwards}
+.floaty{animation:floaty 5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.btn-lime{transition:transform .18s ease,box-shadow .3s ease}
+.btn-lime:active{transform:scale(.96);box-shadow:0 0 44px rgba(198,244,50,1)}
+.chip{transition:all .22s ease}
+.chip:active{transform:scale(.93)}
+#modal{animation:sheetUp .38s cubic-bezier(.22,.9,.3,1) both}
+@keyframes sheetUp{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}
+.donut{transition:transform .6s ease}
+.spinIn{animation:spinIn .9s cubic-bezier(.22,.9,.3,1) both}
+@keyframes spinIn{from{opacity:0;transform:scale(.8) rotate(-24deg)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="splash"><div class="sdot"></div><div class="slogo">HISAB <i>PRO</i></div><div class="sbar"><i></i></div><div class="small mut" style="letter-spacing:.14em">আপনার মাসের হিসাব, AI-এর হাতে</div></div>
+  <div id="onboard"></div>
+  <main id="view"></main>
+  <nav id="dock"></nav>
+  <div id="modalWrap"><div id="modal"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+"use strict";
+/* ============ DATA ============ */
+const CATS=[
+ {id:'bazar',n:'বাজার',e:'🛒',kw:['বাজার','মাছ','চাল','ডাল','সবজি','ডিম','তেল','মাংস','গোশত','মুরগি','আলু','পেঁয়াজ','রসুন','আটা','চিনি','লবণ','দুধ','পনির','ফল','কলা','আপেল','তরকারি','শাক','লাউ','বেগুন','টমেটো','শসা','গাজর','মসলা','হলুদ','মরিচ','সয়াবিন','সরিষা','ঘি','ময়দা','সেমাই','নুডলস','পাউরুটি','বিস্কুট']},
+ {id:'khabar',n:'বাইরের খাবার',e:'🍔',kw:['খাবার','রেস্টুরেন্ট','হোটেল','বিরিয়ানি','বার্গার','পিজ্জা','চা','কফি','নাস্তা','লাঞ্চ','ডিনার','খাওয়া','মিষ্টি','কেক','জুস','ফুচকা','চটপটি']},
+ {id:'jatayat',n:'যাতায়াত',e:'🚗',kw:['যাতায়াত','রিকশা','বাস','সিএনজি','উবার','পাঠাও','ভাড়া গাড়ি','তেল গাড়ি','পেট্রোল','অটো','ট্রেন','লঞ্চ','মেট্রো']},
+ {id:'mobile',n:'মোবাইল ও নেট',e:'📱',kw:['মোবাইল','রিচার্জ','ইন্টারনেট','ওয়াইফাই','ব্রডব্যান্ড','সিম','ডাটা','এমবি','ফ্লেক্সি']},
+ {id:'health',n:'স্বাস্থ্য',e:'💊',kw:['ওষুধ','ডাক্তার','হাসপাতাল','ফার্মেসি','চিকিৎসা','টেস্ট','স্বাস্থ্য']},
+ {id:'shop',n:'শপিং',e:'🛍️',kw:['শপিং','জামা','কাপড়','জুতা','প্যান্ট','শার্ট','কেনাকাটা','পাঞ্জাবি','শাড়ি']},
+ {id:'basa',n:'বাসা ও বিল',e:'🏠',kw:['বাসা ভাড়া','ভাড়া','বিদ্যুৎ','গ্যাস বিল','পানি বিল','বিল','কারেন্ট']},
+ {id:'family',n:'পরিবার',e:'👨‍👩‍👧',kw:['পরিবার','আম্মু','আব্বু','বউ','বাচ্চা','উপহার','গিফট']},
+ {id:'business',n:'ব্যবসার খরচ',e:'💼',kw:['ব্যবসা','ক্লায়েন্ট','অফিস','কাজের','ডোমেইন','হোস্টিং','বিজ্ঞাপন','অ্যাড']},
+ {id:'other',n:'অন্যান্য',e:'✦',kw:[]}
+];
+const catById=id=>CATS.find(c=>c.id===id)||CATS[CATS.length-1];
+const DEF={entries:[],budgets:{bazar:12000,khabar:8000,jatayat:4000,mobile:2000,health:3000,shop:5000,basa:10000,family:5000,business:5000,other:3000},bazar:[],lastPrice:{},key:'',tts:true,monthBudget:35000};
+let S;
+try{S=JSON.parse(localStorage.getItem('hisabpro_v1'))||structuredClone(DEF)}catch(e){S=structuredClone(DEF)}
+if(!S.entries)S=structuredClone(DEF);
+if(S.goal===undefined)S.goal=0;if(!Array.isArray(S.recurring))S.recurring=[];
+const save=()=>localStorage.setItem('hisabpro_v1',JSON.stringify(S));
+const $=s=>document.querySelector(s);
+const bn2en=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+const fmt=n=>'৳ '+Number(n||0).toLocaleString('en-IN');
+const nowISO=()=>new Date().toISOString();
+const sameMonth=(d,a=new Date())=>{const x=new Date(d);return x.getMonth()===a.getMonth()&&x.getFullYear()===a.getFullYear()};
+const sameDay=(d,a=new Date())=>{const x=new Date(d);return x.getDate()===a.getDate()&&sameMonth(x,a)};
+const monthEntries=()=>S.entries.filter(e=>sameMonth(e.date));
+const sum=(arr)=>arr.reduce((a,e)=>a+(+e.amount||0),0);
+const mExp=()=>sum(monthEntries().filter(e=>e.type==='expense'));
+const mInc=()=>sum(monthEntries().filter(e=>e.type==='income'));
+const tExp=()=>sum(S.entries.filter(e=>e.type==='expense'&&sameDay(e.date)));
+const catSum=(cid,arr=monthEntries())=>sum(arr.filter(e=>e.type==='expense'&&e.cat===cid));
+const esc=s=>String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+/* ============ TTS ============ */
+function speak(text){
+  if(!S.tts||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='bn-BD';u.rate=.98;
+  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('bn'));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}
+}
+/* ============ HELPERS ============ */
+function countUp(el,target,dur=850){if(!el)return;const t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/dur);const e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(target*e));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function addEntry(o){S.entries.unshift(Object.assign({id:Date.now()+''+Math.floor(Math.random()*999),date:nowISO(),type:'expense',pay:'ক্যাশ'},o));save()}
+function delEntry(id){S.entries=S.entries.filter(e=>e.id!==id);save();render()}
+const MN=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const monthName=MN[new Date().getMonth()];
+
+/* ============ PREMIUM SVG ICONS ============ */
+const IC={
+home:'<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+bazar:'<circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 3h2l2.4 12.2h10.4l1.9-7.2H6"/>',
+ai:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/>',
+stats:'<path d="M5 20v-6"/><path d="M11 20V5"/><path d="M17 20v-9"/><path d="M3 20h18"/>',
+more:'<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>',
+khabar:'<path d="M4 17.5h16"/><path d="M5 17.5a7 7 0 0 1 14 0"/><path d="M12 10.5v-1.6"/><circle cx="12" cy="7.4" r=".6"/><path d="M9 20.5h6"/>',
+jatayat:'<path d="M3.5 15l1.5-5a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 10l1.5 5"/><path d="M3.5 15h17v4h-17z"/><circle cx="7.2" cy="19" r="1.3"/><circle cx="16.8" cy="19" r="1.3"/>',
+mobile:'<rect x="8" y="3" width="8" height="18" rx="2.2"/><path d="M11 17.6h2"/>',
+health:'<circle cx="12" cy="12" r="8.6"/><path d="M12 8.2v7.6M8.2 12h7.6"/>',
+shop:'<path d="M5 8h14l-1.1 11.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 10.5V6.5a3 3 0 0 1 6 0v4"/>',
+basa:'<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+family:'<circle cx="9" cy="8.2" r="3.1"/><path d="M3.6 19.8a5.4 5.4 0 0 1 10.8 0"/><circle cx="17" cy="9.2" r="2.3"/><path d="M16.2 14.6a5.4 5.4 0 0 1 4.2 5.2"/>',
+business:'<rect x="3" y="8" width="18" height="11.5" rx="2"/><path d="M9 8V6.2A2.2 2.2 0 0 1 11.2 4h1.6A2.2 2.2 0 0 1 15 6.2V8"/><path d="M3 13h18"/>',
+other:'<path d="M12 3.5l1.7 5 5 1.7-5 1.7-1.7 5-1.7-5-5-1.7 5-1.7z"/>',
+goal:'<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+repeat:'<path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 4v4h-4"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 20v-4h4"/>'
+};
+const ic=(n,cls)=>`<svg class="ic ${cls||''}" viewBox="0 0 24 24">${IC[n]||IC.other}</svg>`;
+
+/* ============ DOCK / NAV ============ */
+let VIEW='home';
+const DOCK=[['home','home','Home'],['bazar','bazar','বাজার'],['ai','ai','AI'],['stats','stats','হিসাব'],['more','more','আরো']];
+function renderDock(){$('#dock').innerHTML=DOCK.map(d=>`<button class="ditem ${d[0]==='ai'?'ai':''} ${VIEW===d[0]?'on':''}" onclick="go('${d[0]}')"><span class="di">${ic(d[1])}</span>${d[2]}</button>`).join('')}
+function go(v){VIEW=v;renderDock();render();window.scrollTo(0,0)}
+function render(){({home:vHome,bazar:vBazar,ai:vAI,stats:vStats,more:vMore})[VIEW]()}
+function hd(sub){return `<div class="hd rise"><div class="logo"><i>●</i> HISAB PRO</div><div style="display:flex;align-items:center;gap:9px"><span class="small mut">${sub||monthName}</span><div class="avatar">R</div></div></div>`}
+/* ============ HOME ============ */
+function vHome(){
+ const me=mExp(),left=Math.max(0,(+S.monthBudget||0)-me),pct=S.monthBudget?Math.min(100,Math.round(me/S.monthBudget*100)):0;
+ const bz=catSum('bazar'),bzb=+S.budgets.bazar||1,bzp=Math.min(100,Math.round(bz/bzb*100));
+ const week=sum(S.entries.filter(e=>e.type==='expense'&&Date.now()-new Date(e.date).getTime()<7*864e5));
+ const avg=Math.round(me/Math.max(1,new Date().getDate()));
+ const over=CATS.map(c=>({c,s:catSum(c.id),b:+S.budgets[c.id]||0})).filter(x=>x.b&&x.s/x.b>=0.8).sort((a,b)=>b.s/b.b-a.s/a.b)[0];
+ const saved=mInc()-me,goalP=S.goal?Math.max(0,Math.min(100,Math.round(saved/S.goal*100))):0;
+ const rec=monthEntries().slice(0,5);
+ $('#view').innerHTML=`
+ ${hd()}
+ <div class="rise" style="margin-top:15px;font-size:13px;color:var(--mut)">আসসালামু আলাইকুম, <b style="color:#fff">BOSS</b></div>
+ <div class="stackwrap rise" style="animation-delay:.05s">
+  <div class="wallet2">
+   <div style="display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1">
+     <span style="font-family:var(--fd);font-weight:700;letter-spacing:.14em;font-size:12.5px">HISAB <span class="lime">PRO</span></span>
+     <span class="premchip">PREMIUM</span>
+   </div>
+   <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px;position:relative;z-index:1">
+     <div class="cardchip"></div>
+     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C6F432" stroke-width="1.8" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(198,244,50,.9))"><path d="M6 9a10 10 0 0 1 0 6"/><path d="M9.5 6.5a14 14 0 0 1 0 11"/><path d="M13 4a18 18 0 0 1 0 16"/></svg>
+   </div>
+   <div class="label" style="margin-top:15px;position:relative;z-index:1">এই মাসের মোট খরচ · ${monthName}</div>
+   <div class="num" id="wTotal" style="font-size:34px;font-weight:700;margin-top:3px;position:relative;z-index:1">৳ 0</div>
+   <div class="pbar" style="position:relative;z-index:1"><div class="growbar" id="wBar" style="width:0%"></div></div>
+   <div style="display:flex;margin-top:14px;position:relative;z-index:1">
+     <div class="wstat"><div class="label" style="font-size:8.5px">বাজেট</div><div class="num" style="font-weight:700;font-size:14.5px;margin-top:2px">${fmt(S.monthBudget)}</div></div>
+     <div class="wstat"><div class="label" style="font-size:8.5px">বাকি</div><div class="num" style="font-weight:700;font-size:14.5px;margin-top:2px;color:var(--lime)">${fmt(left)}</div></div>
+     <div class="wstat"><div class="label" style="font-size:8.5px">আয়</div><div class="num" style="font-weight:700;font-size:14.5px;margin-top:2px">${fmt(mInc())}</div></div>
+   </div>
+   <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:10px;letter-spacing:.24em;color:#717176;font-family:var(--fd);position:relative;z-index:1"><span>•••• ${new Date().getFullYear()}</span><span style="letter-spacing:.12em">RATUL RIYAN</span></div>
+  </div>
+ </div>
+ ${over?`<div class="alertbar rise" style="animation-delay:.1s;margin-top:13px">⚠ <b>${over.c.n}</b> বাজেটের <b class="num">${Math.round(over.s/over.b*100)}%</b> শেষ — আর ${fmt(Math.max(0,over.b-over.s))} বাকি। <span class="lime" style="font-weight:700;cursor:pointer" onclick="go('more')">বাজেট দেখুন →</span></div>`:''}
+ <div style="display:flex;gap:9px;margin-top:13px" class="rise">
+   <div class="panel glass stat3" style="margin-top:0"><div class="label" style="font-size:8.5px">আজ</div><div class="num" style="font-weight:700;font-size:16px;margin-top:3px">${fmt(tExp())}</div></div>
+   <div class="panel glass stat3" style="margin-top:0"><div class="label" style="font-size:8.5px">এই সপ্তাহ</div><div class="num" style="font-weight:700;font-size:16px;margin-top:3px">${fmt(week)}</div></div>
+   <div class="panel glass stat3" style="margin-top:0"><div class="label" style="font-size:8.5px">গড় / দিন</div><div class="num" style="font-weight:700;font-size:16px;margin-top:3px">${fmt(avg)}</div></div>
+ </div>
+ <div class="rings rise" style="animation-delay:.14s">
+   ${CATS.slice(0,8).map((c,i)=>`<div class="ring ${i===0?'hot':''} tap" onclick="openAdd('expense','${c.id}')"><div class="c">${ic(c.id)}</div><span>${c.n.split(' ')[0]}</span></div>`).join('')}
+   <div class="ring tap" onclick="openAdd('expense','other')"><div class="c" style="border-style:dashed;color:var(--lime);font-size:19px">+</div><span>যোগ</span></div>
+ </div>
+ <div style="display:flex;gap:9px;margin-top:10px" class="rise">
+   <button class="btn-lime tap" style="flex:1" onclick="openAdd('expense','bazar')">+ খরচ যোগ করুন</button>
+   <button class="btn-ghost tap" onclick="go('ai')">🎙 AI বলুন</button>
+ </div>
+ <div class="panel glass rise" style="display:flex;align-items:center;gap:13px">
+   <div class="donut spinIn" style="width:56px;height:56px;flex:none;border-radius:50%;background:conic-gradient(var(--lime) 0 ${bzp}%,#2C2C2E ${bzp}% 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(198,244,50,.4)"><div style="width:40px;height:40px;border-radius:50%;background:#101011;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700" class="num">${bzp}%</div></div>
+   <div style="font-size:13px;line-height:1.65"><b>বাজার বাজেট</b><br><span class="mut small">${fmt(bz)} / ${fmt(bzb)} — ${bzp>=100?'<span class="lime">বাজেট শেষ!</span>':bzp>=80?'<span class="lime">সাবধানে, প্রায় শেষ</span>':'ঠিকঠাক চলছে'}</span></div>
+   <button class="chip tap" style="margin-left:auto" onclick="go('bazar')">বাজারে যান →</button>
+ </div>
+ ${S.goal?`<div class="panel glass rise" style="display:flex;align-items:center;gap:12px"><span style="color:var(--lime)">${ic('goal')}</span><div style="flex:1"><div style="font-size:13px"><b>সঞ্চয়ের লক্ষ্য</b> <span class="mut small">· ${fmt(S.goal)}</span></div><div class="pbar" style="margin-top:7px"><div class="growbar" style="width:${goalP}%"></div></div></div><b class="num lime">${goalP}%</b></div>`:''}
+ <div class="rise" style="background:#fff;color:#0B0B0C;border-radius:18px;padding:15px;margin-top:13px;box-shadow:0 16px 34px rgba(0,0,0,.5)">
+   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px;letter-spacing:.04em">সাম্প্রতিক হিসাব</b><button style="color:#5C6E1E;font-weight:700;font-size:12px" onclick="go('more')">সব দেখুন →</button></div>
+   ${rec.length?rec.map(e=>{const c=catById(e.cat);return `<div class="rowline" style="border-color:rgba(0,0,0,.08)"><span>${e.type==='income'?'💰':c.e} ${esc(e.note||c.n)}</span><b class="num" style="color:${e.type==='income'?'#5C6E1E':'#0B0B0C'}">${e.type==='income'?'+':'−'} ${fmt(e.amount)}</b></div>`}).join(''):'<div class="small" style="color:#777;padding:10px 0">এখনো কোনো হিসাব নেই — প্রথম খরচটা যোগ করুন</div>'}
+ </div>`;
+ countUp($('#wTotal'),me);requestAnimationFrame(()=>setTimeout(()=>{const b=$('#wBar');if(b)b.style.width=pct+'%'},60));
+}
+
+/* ============ BAZAR ============ */
+function vBazar(){
+ const items=S.bazar;const done=items.filter(i=>i.done);const total=sum(done.map(i=>({amount:i.price})));
+ $('#view').innerHTML=`
+ ${hd('বাজার')}
+ <h1 class="page rise">আজকের <i>বাজার</i></h1>
+ <div class="small mut rise" style="margin-top:4px">${done.length}/${items.length} কেনা হয়েছে · আগের দাম মনে রেখে দেবে অ্যাপ</div>
+ <div style="display:flex;gap:8px;margin-top:14px" class="rise">
+   <input id="bzName" class="txtin" style="margin:0;flex:1" placeholder="জিনিসের নাম — যেমন: রুই মাছ ১ কেজি">
+   <button class="btn-lime tap" onclick="bzAdd()">+ যোগ</button>
+ </div>
+ <div id="bzList">${items.map((it,ix)=>{
+   const lp=S.lastPrice[it.name.trim()];
+   return `<div class="bitem ${it.done?'done':''} rise" style="animation-delay:${ix*0.05}s">
+     <span class="tick tap" onclick="bzToggle(${ix})">${it.done?'✓':''}</span>
+     <span style="flex:1">${esc(it.name)}${lp&&it.price&&+lp!==+it.price?`<br><span class="small" style="color:${+it.price>+lp?'#FF9F9F':'var(--lime)'}">আগেরবার ${fmt(lp)} — এবার ${+it.price>+lp?fmt(+it.price-+lp)+' বেশি':fmt(+lp-+it.price)+' কম'}</span>`:lp?`<br><span class="small mut">আগেরবার ${fmt(lp)}</span>`:''}</span>
+     <input type="number" inputmode="numeric" placeholder="৳ দাম" value="${it.price||''}" onchange="bzPrice(${ix},this.value)">
+     <button class="tap" style="color:#777;font-size:15px" onclick="bzDel(${ix})">✕</button>
+   </div>`}).join('')||'<div class="mut small" style="padding:14px 2px">লিস্ট খালি — বাজারে যাওয়ার আগে জিনিসগুলো যোগ করে নিন</div>'}</div>
+ <div class="receipt rise" style="margin-top:16px">
+   <div style="text-align:center;font-weight:700;letter-spacing:.14em;font-size:12px">আজকের বাজার</div>
+   <div style="text-align:center;font-size:9.5px;color:#777;margin-top:2px">HISAB PRO · ${new Date().toLocaleDateString('bn-BD')}</div>
+   <div class="dash"></div>
+   ${done.length?done.map(i=>`<div style="font-size:12px;line-height:2">${esc(i.name)} <span style="float:right">${Number(i.price).toLocaleString('en-IN')}</span></div>`).join(''):'<div style="font-size:11.5px;color:#999">কেনা জিনিস এখানে রসিদ আকারে আসবে</div>'}
+   <div class="dash"></div>
+   <div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px"><span>মোট</span><span>${fmt(total)}</span></div>
+   <div class="barcode"></div>
+   <div style="text-align:center;font-size:8.5px;color:#999;letter-spacing:.3em;margin-top:4px">HISAB PRO</div>
+ </div>
+ <button class="btn-lime tap rise" style="width:100%;margin-top:14px" onclick="bzFinish()">বাজার শেষ · মোট হিসাব তুলুন</button>`;
+ const inp=$('#bzName');inp.addEventListener('keydown',e=>{if(e.key==='Enter')bzAdd()});
+}
+function bzAdd(){const v=$('#bzName').value.trim();if(!v)return;S.bazar.push({name:v,price:'',done:false});save();vBazar()}
+function bzToggle(ix){S.bazar[ix].done=!S.bazar[ix].done;save();vBazar()}
+function bzPrice(ix,v){S.bazar[ix].price=+bn2en(v)||'';if(S.bazar[ix].price)S.bazar[ix].done=true;save();vBazar()}
+function bzDel(ix){S.bazar.splice(ix,1);save();vBazar()}
+function bzFinish(){
+ const done=S.bazar.filter(i=>i.done&&+i.price>0);const total=sum(done.map(i=>({amount:i.price})));
+ if(!total){toast('আগে কেনা জিনিসে দাম বসান');return}
+ done.forEach(i=>S.lastPrice[i.name.trim()]=+i.price);
+ addEntry({amount:total,cat:'bazar',note:'বাজার: '+done.map(i=>i.name).join(', ').slice(0,80),pay:'ক্যাশ'});
+ S.bazar=[];save();toast('বাজারের হিসাব তোলা হয়েছে ✓');speak('বাজারের হিসাব তোলা হয়েছে। মোট '+total+' টাকা।');go('home');
+}
+/* ============ AI ============ */
+let PENDING=null,LISTENING=false;
+function vAI(){
+ $('#view').innerHTML=`
+ ${hd('AI সহকারী')}
+ <div class="rise" style="text-align:center;margin-top:8px"><span class="label" style="color:var(--lime);text-shadow:0 0 10px rgba(198,244,50,.8)">AI Voice · Gemini ${S.key?'সংযুক্ত ✓':'· লোকাল মোড'}</span></div>
+ <div class="orbwrap rise" style="animation-delay:.05s"><div class="orb ${LISTENING?'':'idle'} floaty" id="orb">🎙</div></div>
+ <div class="${LISTENING?'listening':''}" id="waveBox"><div class="wave">${'<i></i>'.repeat(9)}</div></div>
+ <div style="text-align:center;font-size:11px" class="lime" id="aiState">${LISTENING?'শুনছি… বলুন':'মাইকে চাপ দিয়ে বলুন'}</div>
+ <div class="serif rise" id="aiText" style="text-align:center;font-size:18px;line-height:1.6;margin-top:16px;min-height:56px;padding:0 6px">“আজ মাছ বাজারে <i class="lime" style="font-style:italic">৬৫০ টাকা</i> খরচ হইছে”<br><span class="small mut" style="font-family:var(--fb)">— এভাবে বললেই AI হিসাব তুলে দেবে</span></div>
+ <div id="aiResult"></div>
+ <div class="chiprow rise" style="justify-content:center;margin-top:14px">
+   ${['মাছ বাজারে ৬৫০ টাকা','রিকশা ভাড়া ১২০ টাকা','এই মাসে বাজারে মোট কত?','আজ মোট কত খরচ হলো?'].map(s=>`<button class="chip tap" onclick="aiSend('${s}')">“${s}”</button>`).join('')}
+ </div>
+ <div class="glass rise" style="margin-top:16px;border-radius:99px;padding:5px 5px 5px 15px;display:flex;align-items:center;gap:8px">
+   <input id="aiIn" placeholder="বলুন বা লিখুন…" style="flex:1;background:none;border:none;outline:none;font-size:14px">
+   <button class="tap" id="micBtn" onclick="aiMic()" style="background:var(--lime);color:#0B0B0C;width:42px;height:42px;border-radius:50%;font-size:17px;box-shadow:0 0 22px rgba(198,244,50,.85)">🎙</button>
+   <button class="tap" onclick="aiSend($('#aiIn').value)" style="border:1px solid rgba(255,255,255,.3);width:42px;height:42px;border-radius:50%;font-size:15px">➤</button>
+ </div>
+ ${S.key?'':'<div class="small mut" style="text-align:center;margin-top:10px">Gemini key দিলে AI আরো স্মার্ট হবে — <b class="lime" onclick="go(\'more\')" style="cursor:pointer">আরো → Settings</b> (key ছাড়াও লোকাল AI কাজ করে)</div>'}`;
+ $('#aiIn').addEventListener('keydown',e=>{if(e.key==='Enter')aiSend(e.target.value)});
+}
+function localParse(text){
+ const t=bn2en(text);const m=t.replace(/,/g,'').match(/(\d+(?:\.\d+)?)/);
+ if(!m)return null;const amount=Math.round(+m[1]);if(!amount)return null;
+ let cat='other';for(const c of CATS){if(c.kw.some(k=>text.includes(k))){cat=c.id;break}}
+ let note=text.replace(m[0],'').replace(/টাকা|খরচ|হইছে|হয়েছে|গেছে|দিলাম|কিনলাম|করলাম/g,'').trim();
+ if(!note||note.length<2)note=catById(cat).n;
+ const income=/আয়|বেতন|পেমেন্ট পেলাম|টাকা পেলাম|ইনকাম/.test(text);
+ return {amount,cat,note,income};
+}
+async function geminiParse(text){
+ if(!S.key)return null;
+ const prompt=`Parse this Bengali/English expense statement into JSON only: {"amount":number,"category_id":"one of ${CATS.map(c=>c.id).join('|')}","note":"short note in Bengali","income":false}. Statement: "${text}"`;
+ try{
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),7000);
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(S.key)}`,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+  clearTimeout(to);const j=await r.json();
+  const raw=j.candidates?.[0]?.content?.parts?.[0]?.text||'';const mm=raw.match(/\{[\s\S]*\}/);if(!mm)return null;
+  const p=JSON.parse(mm[0]);if(!p.amount)return null;
+  return {amount:Math.round(+p.amount),cat:catById(p.category_id).id,note:p.note||catById(p.category_id).n,income:!!p.income};
+ }catch(e){return null}
+}
+async function geminiAsk(q){
+ const ctx=`তুমি Hisab Pro অ্যাপের বাংলা AI সহকারী। সংক্ষেপে বাংলায় উত্তর দাও। ব্যবহারকারীর এই মাসের হিসাব: মোট খরচ ${fmt(mExp())}, আয় ${fmt(mInc())}, আজকের খরচ ${fmt(tExp())}, বাজারে ${fmt(catSum('bazar'))}, খাত অনুযায়ী: ${CATS.map(c=>catById(c.id).n+' '+fmt(catSum(c.id))).join(', ')}। প্রশ্ন: ${q}`;
+ try{
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(S.key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:ctx}]}]})});
+  const j=await r.json();return j.candidates?.[0]?.content?.parts?.[0]?.text||null;
+ }catch(e){return null}
+}
+function localAnswer(text){
+ const bz=/বাজার/.test(text),today=/আজ/.test(text);
+ if(/মোট কত|কত খরচ|কত গেল|কত হলো/.test(text)){
+   if(bz)return `এই মাসে বাজারে মোট ${fmt(catSum('bazar'))} গেছে, BOSS।`;
+   if(today)return `আজ মোট ${fmt(tExp())} খরচ হয়েছে, BOSS।`;
+   return `এই মাসে মোট ${fmt(mExp())} খরচ হয়েছে, আয় ${fmt(mInc())} — জমেছে ${fmt(mInc()-mExp())}।`;
+ }
+ if(/বাকি|বাজেট/.test(text))return `মাসের বাজেট ${fmt(S.monthBudget)} — খরচ ${fmt(mExp())}, বাকি আছে ${fmt(Math.max(0,S.monthBudget-mExp()))}।`;
+ return null;
+}
+async function aiSend(text){
+ text=(text||'').trim();if(!text)return;
+ $('#aiIn')&&($('#aiIn').value='');
+ $('#aiText').innerHTML='“'+esc(text)+'”';
+ $('#aiResult').innerHTML='<div class="small mut" style="text-align:center;margin-top:10px">AI ভাবছে…</div>';
+ if(/[?？]|কত|কি |কী |কেন/.test(text)&&!/টাকা/.test(text)||/মোট কত|কত গেল/.test(text)){
+   const la=localAnswer(text);
+   if(la){aiSay(la);return}
+ }
+ const p=(await geminiParse(text))||localParse(text);
+ if(p){PENDING=p;aiConfirm(p);return}
+ const ga=S.key?await geminiAsk(text):null;
+ aiSay(ga||'ঠিক বুঝতে পারিনি, BOSS। টাকার পরিমাণসহ বলুন — যেমন: মাছ বাজারে ৬৫০ টাকা।');
+}
+function aiConfirm(p){
+ const c=catById(p.cat);
+ $('#aiResult').innerHTML=`<div class="panel glass rise" style="border-color:rgba(198,244,50,.5);box-shadow:0 0 24px rgba(198,244,50,.28)">
+  <div style="font-size:13px"><b class="lime">AI বুঝেছে ✓</b> — ${p.income?'আয়':'খরচ'} তুলে দিই?</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+    <span style="font-size:14px">${c.e} ${esc(p.note)}<br><span class="small mut">${c.n}</span></span>
+    <b class="num" style="font-size:21px">${fmt(p.amount)}</b></div>
+  <div style="display:flex;gap:8px;margin-top:11px">
+    <button class="btn-lime tap" style="flex:1;padding:10px" onclick="aiSave()">✓ সেভ করুন</button>
+    <button class="btn-ghost tap" style="padding:10px 14px" onclick="$('#aiResult').innerHTML=''">বাদ</button>
+  </div></div>`;
+ speak('বুঝেছি। '+c.n+' খাতে '+p.amount+' টাকা। সেভ করব?');
+}
+function aiSave(){
+ if(!PENDING)return;const p=PENDING;PENDING=null;
+ addEntry({amount:p.amount,cat:p.cat,note:p.note,type:p.income?'income':'expense'});
+ const msg=`তুলে দিলাম ✓ ${catById(p.cat).n} — ${fmt(p.amount)}। আজকের মোট এখন ${fmt(tExp())}।`;
+ aiSay(msg);toast('হিসাব তোলা হয়েছে ✓');
+}
+function aiSay(text){
+ $('#aiResult').innerHTML=`<div class="panel glass rise" style="font-size:14px;line-height:1.7">${esc(text)}</div>`;speak(text);
+}
+function aiMic(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast('এই ব্রাউজারে voice চলে না — Chrome-এ খুলুন');return}
+ if(LISTENING)return;
+ const r=new SR();r.lang='bn-BD';r.interimResults=true;
+ LISTENING=true;const orb=$('#orb');orb&&orb.classList.remove('idle');$('#waveBox')&&$('#waveBox').classList.add('listening');$('#aiState')&&($('#aiState').textContent='শুনছি… বলুন');
+ r.onresult=e=>{let t='';for(const res of e.results)t+=res[0].transcript;$('#aiText').textContent='“'+t+'”';if(e.results[e.results.length-1].isFinal){LISTENING=false;aiSend(t)}};
+ r.onend=()=>{LISTENING=false;const o=$('#orb');o&&o.classList.add('idle');$('#waveBox')&&$('#waveBox').classList.remove('listening');const st=$('#aiState');st&&(st.textContent='মাইকে চাপ দিয়ে বলুন')};
+ r.onerror=()=>{LISTENING=false;toast('শুনতে পারিনি — আবার চেষ্টা করুন')};
+ try{r.start()}catch(e){LISTENING=false}
+}
+/* ============ STATS ============ */
+function vStats(){
+ const arr=monthEntries().filter(e=>e.type==='expense');
+ const ranked=CATS.map(c=>({c,s:catSum(c.id)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+ const top=ranked[0];const tot=mExp()||1;const topp=top?Math.round(top.s/tot*100):0;
+ const last=new Date();last.setMonth(last.getMonth()-1);
+ const lastBz=sum(S.entries.filter(e=>e.type==='expense'&&e.cat==='bazar'&&sameMonth(e.date,last)));
+ const bzNow=catSum('bazar');const diff=lastBz?Math.round((bzNow-lastBz)/lastBz*100):0;
+ const days=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
+ const daySum={};arr.forEach(e=>{const d=new Date(e.date).getDate();daySum[d]=(daySum[d]||0)+ +e.amount});
+ const maxD=Math.max(1,...Object.values(daySum));
+ let heat='';for(let d=1;d<=days;d++){const v=daySum[d]||0;const o=v?0.25+0.75*(v/maxD):0;heat+=`<i style="background:${v?'rgba(198,244,50,'+o+')':'#222224'};${v>=maxD?'box-shadow:0 0 9px rgba(198,244,50,.9)':''};animation-delay:${d*0.02}s" title="${d}"></i>`}
+ $('#view').innerHTML=`
+ ${hd('রিপোর্ট')}
+ <div class="rise" style="margin-top:14px"><span class="label">Monthly Report · ${monthName}</span>
+ <div style="height:1px;background:rgba(255,255,255,.25);margin:9px 0"></div>
+ ${top?`<div class="serif" style="font-size:21px;line-height:1.35">এই মাসে সবচেয়ে বেশি গেছে <i class="lime" style="font-style:italic">${top.c.n}</i> খাতে</div>
+ <div style="display:flex;align-items:baseline;gap:9px;margin-top:10px"><span class="serif num" style="font-size:42px;line-height:1">${topp}%</span><span class="small mut" style="line-height:1.5">মোট খরচের<br>${fmt(top.s)} শুধু ${top.c.n}</span></div>`:'<div class="serif" style="font-size:19px">এখনো এই মাসে কোনো খরচ তোলা হয়নি</div>'}
+ </div>
+ <div class="panel glass rise" style="animation-delay:.08s"><div class="label" style="margin-bottom:8px">প্রতিদিনের খরচ · গাঢ় = বেশি</div><div class="heat">${heat}</div></div>
+ <div class="rise" style="animation-delay:.14s;margin-top:6px">
+ ${ranked.slice(0,5).map((x,i)=>`<div class="rank"><span class="n">0${i+1}</span><span style="flex:1">${x.c.e} ${x.c.n}</span><b class="num">${fmt(x.s)}</b><span class="small mut">${Math.round(x.s/tot*100)}%</span></div>`).join('')}
+ </div>
+ ${ranked.length?`<div class="rise" style="animation-delay:.2s;margin-top:14px"><div class="serif" style="font-style:italic;font-size:14.5px;line-height:1.7;color:#E8E8EA">“${lastBz?`বাজারে গত মাসের চেয়ে ${diff>0?diff+'% বেশি':Math.abs(diff)+'% কম'} যাচ্ছে।`:''} দৈনিক গড় খরচ ${fmt(Math.round(mExp()/new Date().getDate()))} — এই গতিতে মাস শেষে আনুমানিক ${fmt(Math.round(mExp()/new Date().getDate()*days))} যাবে।”</div><div class="small" style="color:var(--lime);margin-top:5px;letter-spacing:.08em">— AI-এর মাসের মন্তব্য</div></div>`:''}
+ <div style="display:flex;gap:8px;margin-top:16px" class="rise">
+   <button class="btn-ghost tap" style="flex:1" onclick="exportCSV()">⬇ CSV রিপোর্ট</button>
+   <button class="btn-ghost tap" style="flex:1" onclick="go('more')">সব হিসাব →</button>
+ </div>`;
+}
+function dl(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function exportCSV(){
+ const rows=[['তারিখ','ধরন','খাত','নোট','টাকা','পেমেন্ট'],...S.entries.map(e=>[new Date(e.date).toLocaleDateString('en-GB'),e.type==='income'?'আয়':'খরচ',catById(e.cat).n,e.note||'',e.amount,e.pay||''])];
+ dl('hisab-pro-'+monthName+'.csv','\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv');toast('CSV ডাউনলোড হচ্ছে');
+}
+/* ============ MORE ============ */
+function vMore(){
+ const all=S.entries;
+ $('#view').innerHTML=`
+ ${hd('আরো')}
+ <h1 class="page rise">সব হিসাব ও <i>সেটিংস</i></h1>
+ <input id="q" class="txtin rise" placeholder="🔍 খুঁজুন — মাছ, রিকশা, তারিখ…" oninput="histRender(this.value)">
+ <div id="histBox"></div>
+ <div class="panel glass rise" style="margin-top:16px">
+   <b style="font-size:14.5px">🎯 বাজেট</b>
+   <div class="setrow"><span>মাসের মোট বাজেট (৳)</span><input type="number" id="mb" value="${S.monthBudget}"></div>
+   ${CATS.map(c=>`<div class="setrow"><span>${c.e} ${c.n}</span><input type="number" id="bd_${c.id}" value="${S.budgets[c.id]||0}"></div>`).join('')}
+   <button class="btn-lime tap" style="width:100%;margin-top:12px" onclick="saveBudgets()">বাজেট সেভ করুন</button>
+ </div>
+ <div class="panel glass rise">
+   <b style="font-size:14.5px">🎯 সঞ্চয়ের লক্ষ্য</b>
+   <div class="setrow"><span>এই মাসে জমাতে চাই (৳)</span><input type="number" id="goalIn" value="${S.goal||''}" placeholder="যেমন: 10000"></div>
+   <button class="btn-lime tap" style="width:100%;margin-top:10px" onclick="S.goal=+bn2en($('#goalIn').value)||0;save();toast('লক্ষ্য সেভ হয়েছে ✓');go('home')">লক্ষ্য সেভ করুন</button>
+ </div>
+ <div class="panel glass rise">
+   <b style="font-size:14.5px">🔁 প্রতি মাসের ফিক্সড খরচ</b>
+   <div id="recBox">${S.recurring.map((r,ix)=>{const done=r.last===new Date().toISOString().slice(0,7);return `<div class="setrow"><span>${esc(r.name)}<br><span class="small mut">${catById(r.cat).n} · ${fmt(r.amount)}</span></span><span style="display:flex;gap:6px"><button class="chip ${done?'':'on'} tap" onclick="recAdd(${ix})" ${done?'disabled style=opacity:.45':''}>${done?'তোলা ✓':'এই মাসে তুলুন'}</button><button class="chip tap" onclick="S.recurring.splice(${ix},1);save();vMore()">✕</button></span></div>`}).join('')||'<div class="small mut" style="padding:9px 0">যেমন: বাসা ভাড়া, ইন্টারনেট বিল — যোগ করলে প্রতি মাসে এক চাপে তোলা যাবে</div>'}</div>
+   <input id="recName" class="txtin" placeholder="নাম — যেমন: বাসা ভাড়া">
+   <div style="display:flex;gap:8px;margin-top:9px">
+     <input id="recAmt" class="txtin" type="number" placeholder="৳ টাকা" style="margin:0;flex:1">
+     <select id="recCat" class="txtin" style="margin:0;flex:1;background:#1A1A1B">${CATS.map(c=>`<option value="${c.id}">${c.n}</option>`).join('')}</select>
+   </div>
+   <button class="btn-ghost tap" style="width:100%;margin-top:10px" onclick="recNew()">+ ফিক্সড খরচ যোগ করুন</button>
+ </div>
+ <div class="panel glass rise">
+   <b style="font-size:14.5px">🤖 AI ও Voice</b>
+   <div class="setrow"><span>Gemini API Key <span class="small mut">(free — aistudio.google.com)</span></span></div>
+   <input id="gkey" class="txtin" type="password" placeholder="AIza… key বসান" value="${esc(S.key)}" style="margin-top:2px">
+   <div class="setrow"><span>🔊 TTS — AI মুখে উত্তর দেবে</span><button class="chip ${S.tts?'on':''} tap" onclick="S.tts=!S.tts;save();vMore()">${S.tts?'চালু ✓':'বন্ধ'}</button></div>
+   <button class="btn-lime tap" style="width:100%;margin-top:10px" onclick="saveKey()">Key সেভ করুন</button>
+ </div>
+ <div class="panel glass rise">
+   <b style="font-size:14.5px">💾 ডাটা</b>
+   <div style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap">
+     <button class="btn-ghost tap" id="installBtn" style="display:none;border-color:rgba(198,244,50,.6);color:var(--lime)" onclick="doInstall()">📲 অ্যাপ ইনস্টল করুন</button>
+     <button class="btn-ghost tap" onclick="exportCSV()">⬇ CSV</button>
+     <button class="btn-ghost tap" onclick="dl('hisab-pro-backup.json',JSON.stringify(S,null,1),'application/json');toast('ব্যাকআপ ডাউনলোড হচ্ছে')">⬇ ব্যাকআপ JSON</button>
+     <button class="btn-ghost tap" style="border-color:rgba(255,120,120,.5);color:#FF9F9F" onclick="if(confirm('সব হিসাব মুছে যাবে। নিশ্চিত?')){localStorage.removeItem('hisabpro_v1');location.reload()}">সব মুছুন</button>
+   </div>
+   <div class="small mut" style="margin-top:11px;line-height:1.7">সব ডাটা শুধু আপনার ফোনেই থাকে — কোনো সার্ভারে যায় না। মোট ${all.length}টা হিসাব তোলা আছে।</div>
+ </div>`;
+ histRender('');
+}
+function histRender(q){
+ q=(q||'').trim();const box=$('#histBox');if(!box)return;
+ const list=S.entries.filter(e=>!q||(e.note||'').includes(q)||catById(e.cat).n.includes(q)||bn2en(new Date(e.date).toLocaleDateString('bn-BD')).includes(q));
+ box.innerHTML=`<div class="panel glass" style="margin-top:13px">${list.length?list.slice(0,60).map(e=>{const c=catById(e.cat);const d=new Date(e.date);return `<div class="rowline"><span style="display:flex;align-items:center"><span class="icob">${e.type==='income'?'💰':c.e}</span><span>${esc(e.note||c.n)}<br><span class="small mut">${d.getDate()} ${MN[d.getMonth()]} · ${esc(e.pay||'ক্যাশ')}</span></span></span><span style="text-align:right"><b class="num" style="color:${e.type==='income'?'var(--lime)':'#fff'}">${e.type==='income'?'+':'−'}${fmt(e.amount).replace('৳ ','৳')}</b><br><button class="small tap" style="color:#FF9F9F" onclick="delEntry('${e.id}')">মুছুন</button></span></div>`}).join(''):'<div class="small mut" style="padding:8px 0">কিছু পাওয়া যায়নি</div>'}</div>`;
+}
+function saveBudgets(){S.monthBudget=+bn2en($('#mb').value)||0;CATS.forEach(c=>S.budgets[c.id]=+bn2en($('#bd_'+c.id).value)||0);save();toast('বাজেট সেভ হয়েছে ✓')}
+function saveKey(){S.key=$('#gkey').value.trim();save();toast(S.key?'Gemini সংযুক্ত ✓':'Key সরানো হয়েছে');speak(S.key?'Gemini সংযুক্ত হয়েছে।':'')}
+function recNew(){const n=$('#recName').value.trim(),a=+bn2en($('#recAmt').value);if(!n||!a){toast('নাম আর টাকা দিন');return}S.recurring.push({name:n,amount:a,cat:$('#recCat').value,last:''});save();vMore();toast('যোগ হয়েছে ✓')}
+function recAdd(ix){const r=S.recurring[ix];r.last=new Date().toISOString().slice(0,7);addEntry({amount:r.amount,cat:r.cat,note:r.name,pay:'ক্যাশ'});save();vMore();toast('তোলা হয়েছে ✓');speak(r.name+' '+r.amount+' টাকা তোলা হয়েছে।')}
+/* ============ ADD MODAL ============ */
+let M={type:'expense',cat:'bazar',pay:'ক্যাশ'};
+function openAdd(type,cat){
+ M={type:type||'expense',cat:cat||'bazar',pay:'ক্যাশ'};
+ $('#modal').innerHTML=`
+  <h3>${M.type==='income'?'💰 আয় যোগ করুন':'＋ নতুন খরচ'}</h3>
+  <div style="display:flex;gap:8px;margin-bottom:11px">
+    <button class="chip tap ${M.type==='expense'?'on':''}" onclick="openAdd('expense',M.cat)">খরচ</button>
+    <button class="chip tap ${M.type==='income'?'on':''}" onclick="openAdd('income',M.cat)">আয়</button>
+  </div>
+  <input id="mAmt" class="amtin" type="number" inputmode="numeric" placeholder="৳ 0">
+  <div class="chiprow">${CATS.map(c=>`<button class="chip tap ${M.cat===c.id?'on':''}" onclick="M.cat='${c.id}';openAddKeep()">${c.e} ${c.n}</button>`).join('')}</div>
+  <input id="mNote" class="txtin" placeholder="নোট — যেমন: রুই মাছ ১ কেজি">
+  <div class="chiprow">${['ক্যাশ','বিকাশ','কার্ড'].map(p=>`<button class="chip tap ${M.pay===p?'on':''}" onclick="M.pay='${p}';openAddKeep()">${p}</button>`).join('')}</div>
+  <button class="btn-lime tap" style="width:100%;margin-top:15px" onclick="saveAdd()">✓ সেভ করুন</button>`;
+ $('#modalWrap').classList.add('open');
+ setTimeout(()=>$('#mAmt').focus(),80);
+}
+function openAddKeep(){const a=$('#mAmt').value,n=$('#mNote').value;openAdd(M.type,M.cat);$('#mAmt').value=a;$('#mNote').value=n}
+function closeModal(){$('#modalWrap').classList.remove('open')}
+$('#modalWrap').addEventListener('click',e=>{if(e.target.id==='modalWrap')closeModal()});
+function saveAdd(){
+ const amt=+bn2en($('#mAmt').value);if(!amt){toast('আগে টাকার পরিমাণ দিন');return}
+ addEntry({amount:amt,cat:M.cat,note:$('#mNote').value.trim()||catById(M.cat).n,type:M.type,pay:M.pay});
+ closeModal();toast('হিসাব তোলা হয়েছে ✓');speak('তুলে দিলাম। '+catById(M.cat).n+' '+amt+' টাকা।');render();
+}
+/* ============ INIT ============ */
+renderDock();render();
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+/* ===== PHASE A: splash / onboarding / swipe / install / SW ===== */
+window.addEventListener('load',()=>setTimeout(()=>{const s=document.getElementById('splash');s&&s.classList.add('hide');setTimeout(()=>s&&s.remove(),700)},1250));
+const OB=[['🎙','মুখে বলুন, <i>AI তুলে দেবে</i>','মাইকে চাপ দিয়ে শুধু বলুন — “মাছ বাজারে ৬৫০ টাকা”। AI নিজে খাত চিনে হিসাব তুলে দেবে, মুখে বলেও শুনিয়ে দেবে।'],['🛒','বাজারের হিসাব, <i>দামের স্মৃতিসহ</i>','প্রতিবার বাজারের রসিদ তৈরি হবে নিজে নিজে। আগেরবারের দাম মনে থাকবে — এবার বেশি নিলে সাথে সাথে ধরা পড়বে।'],['◈','মাস শেষে <i>পুরো ছবি</i>','কোন খাতে কত গেল, বাজেটের কত বাকি, মাস শেষে কত যাবে — সব এক নজরে, AI-এর মন্তব্যসহ।']];
+let obIx=0;
+function obShow(){
+ const ob=document.getElementById('onboard');if(!ob)return;
+ if(localStorage.getItem('hisabpro_seen'))return;
+ ob.classList.add('open');obRender();
+}
+function obRender(){
+ const ob=document.getElementById('onboard');const s=OB[obIx];
+ ob.innerHTML=`<div style="text-align:right"><button class="small mut tap" onclick="obDone()">এড়িয়ে যান</button></div>
+ <div class="ob-ic">${s[0]==='◈'?'<span style="color:var(--lime);text-shadow:0 0 30px rgba(198,244,50,1)">◈</span>':s[0]}</div>
+ <div class="ob-t">${s[1]}</div><div class="ob-s">${s[2]}</div>
+ <div class="ob-dots">${OB.map((_,i)=>`<i class="${i===obIx?'on':''}"></i>`).join('')}</div>
+ <button class="btn-lime tap" style="width:100%" onclick="obNext()">${obIx===OB.length-1?'শুরু করুন →':'পরেরটা →'}</button>`;
+}
+function obNext(){if(obIx>=OB.length-1){obDone()}else{obIx++;obRender()}}
+function obDone(){localStorage.setItem('hisabpro_seen','1');const ob=document.getElementById('onboard');ob&&ob.classList.remove('open')}
+obShow();
+let tx0=null;
+document.getElementById('app').addEventListener('touchstart',e=>{tx0=e.touches[0].clientX},{passive:true});
+document.getElementById('app').addEventListener('touchend',e=>{
+ if(tx0===null)return;const dx=e.changedTouches[0].clientX-tx0;tx0=null;
+ if(Math.abs(dx)<72)return;
+ if(document.getElementById('modalWrap').classList.contains('open'))return;
+ if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName||''))return;
+ const order=['home','bazar','ai','stats','more'];let ix=order.indexOf(VIEW);
+ ix=dx<0?Math.min(order.length-1,ix+1):Math.max(0,ix-1);
+ if(order[ix]!==VIEW)go(order[ix]);
+},{passive:true});
+let DEFP=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFP=e;const b=document.getElementById('installBtn');b&&(b.style.display='block')});
+async function doInstall(){if(DEFP){DEFP.prompt();await DEFP.userChoice;DEFP=null;const b=document.getElementById('installBtn');b&&(b.style.display='none')}else{toast('Chrome মেনু (⋮) → “Install app / হোম স্ক্রিনে যোগ করুন”')}}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+</script>
+</body>
+</html>
